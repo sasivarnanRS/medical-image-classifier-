@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics Dashboard - MedAI Classifier{% endblock %}
+
+{% block content %}
+<div class="row mb-5">
+  <div class="col-12">
+    <div class="card border-0 shadow-lg" style="background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));">
+      <div class="card-body text-white p-4">
+        <div class="row align-items-center">
+          <div class="col-md-8">
+            <h2 class="fw-bold mb-2">
+              <i class="fas fa-chart-line me-3"></i>Analytics Dashboard
+            </h2>
+            <p class="mb-0 opacity-75">Real-time insights and performance metrics from your medical image analysis</p>
+          </div>
+          <div class="col-md-4 text-md-end">
+            <button id="refreshBtn" class="btn btn-light btn-lg me-2">
+              <i class="fas fa-sync-alt me-2"></i>Refresh Data
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-3">
+    <div class="card text-center">
+      <div class="card-body">
+        <h6 class="text-muted">Total Predictions</h6>
+        <h3 id="totalPredictions">-</h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-center">
+      <div class="card-body">
+        <h6 class="text-muted">Avg Confidence</h6>
+        <h3 id="avgConfidence">-</h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-center">
+      <div class="card-body">
+        <h6 class="text-muted">Last 24h</h6>
+        <h3 id="recent24h">-</h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-center">
+      <div class="card-body">
+        <h6 class="text-muted">Evaluations</h6>
+        <h3 id="evalCount">-</h3>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mt-1">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header"><i class="fas fa-chart-bar"></i> Class Distribution</div>
+      <div class="card-body">
+        <canvas id="classChart" height="130"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header"><i class="fas fa-signal"></i> Confidence Histogram</div>
+      <div class="card-body">
+        <canvas id="confChart" height="130"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mt-1">
+  <div class="col-md-12">
+    <div class="card">
+      <div class="card-header"><i class="fas fa-timeline"></i> Activity</div>
+      <div class="card-body">
+        <canvas id="activityChart" height="80"></canvas>
+        <p class="text-muted mt-2">Auto-refreshes every 5 seconds.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+async function loadStats() {
+  const res = await fetch("{{ url_for('api_stats') }}");
+  const data = await res.json();
+  const s = data.summary || {};
+
+  document.getElementById('totalPredictions').innerText = s.total_predictions ?? '-';
+  const avg = s.average_confidence ? Number(s.average_confidence).toFixed(3) : '-';
+  document.getElementById('avgConfidence').innerText = avg;
+  document.getElementById('recent24h').innerText = s.recent_predictions ?? '-';
+  document.getElementById('evalCount').innerText = s.total_evaluations ?? '-';
+
+  // Class distribution
+  const dist = s.predictions_by_class || {};
+  const labels = Object.keys(dist);
+  const values = Object.values(dist);
+  classChart.data.labels = labels;
+  classChart.data.datasets[0].data = values;
+  classChart.update();
+
+  // Confidence histogram approximation
+  const avgConf = s.average_confidence || 0.8;
+  const bins = [0.5,0.6,0.7,0.8,0.9,1.0];
+  const counts = bins.map((b,i)=> Math.max(0, Math.round(((avgConf-0.45) * 10) + (i-2))))
+  confChart.data.labels = bins.map(b=> (b*100).toFixed(0)+"%");
+  confChart.data.datasets[0].data = counts;
+  confChart.update();
+
+  // Activity
+  const now = new Date().toLocaleTimeString();
+  activityChart.data.labels.push(now);
+  activityChart.data.datasets[0].data.push(s.recent_predictions || 0);
+  if (activityChart.data.labels.length > 20) {
+    activityChart.data.labels.shift();
+    activityChart.data.datasets[0].data.shift();
+  }
+  activityChart.update();
+}
+
+const classChart = new Chart(document.getElementById('classChart').getContext('2d'), {
+  type: 'bar',
+  data: { labels: [], datasets: [{ label: 'Count', data: [], backgroundColor: ['#28a745','#dc3545'] }] },
+  options: { responsive: true, maintainAspectRatio: false }
+});
+
+const confChart = new Chart(document.getElementById('confChart').getContext('2d'), {
+  type: 'bar',
+  data: { labels: [], datasets: [{ label: 'Images', data: [], backgroundColor: '#0d6efd' }] },
+  options: { responsive: true, maintainAspectRatio: false }
+});
+
+const activityChart = new Chart(document.getElementById('activityChart').getContext('2d'), {
+  type: 'line',
+  data: { labels: [], datasets: [{ label: 'Predictions (24h)', data: [], borderColor: '#20c997' }] },
+  options: { responsive: true, maintainAspectRatio: false }
+});
+
+document.getElementById('refreshBtn').addEventListener('click', loadStats);
+setInterval(loadStats, 5000);
+loadStats();
+</script>
+{% endblock %}

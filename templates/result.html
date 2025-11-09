@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Classification Result - Medical Image Classifier{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card result-card">
+            <div class="card-header">
+                <h3 class="mb-0"><i class="fas fa-chart-line"></i> Classification Result</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5>Classification Result</h5>
+                        <div class="alert alert-{{ 'success' if result.predicted_class == 'NORMAL' else 'danger' }} mb-3">
+                            <h3 class="alert-heading mb-2">
+                                <i class="fas fa-{{ 'check-circle' if result.predicted_class == 'NORMAL' else 'exclamation-triangle' }}"></i>
+                                {{ result.predicted_class }}
+                            </h3>
+                            <p class="mb-1"><strong>{{ result.interpretation }}</strong></p>
+                            <small>{{ result.recommendation }}</small>
+                        </div>
+                        
+                        <h5>Confidence Analysis</h5>
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span>Overall Confidence:</span>
+                                <span><strong>{{ "%.1f"|format(result.confidence_percent) }}%</strong></span>
+                            </div>
+                            <div class="confidence-bar mb-2">
+                                <div class="confidence-fill" style="width: {{ result.confidence_percent }}%"></div>
+                            </div>
+                            <small class="text-muted">{{ result.certainty_level }}</small>
+                        </div>
+                        
+                        <h6>Probability Breakdown</h6>
+                        <div class="row text-center">
+                            <div class="col-6">
+                                <div class="card bg-light">
+                                    <div class="card-body py-2">
+                                        <h6 class="text-success mb-1">NORMAL</h6>
+                                        <h5 class="mb-0">{{ "%.1f"|format(result.normal_percent) }}%</h5>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="card bg-light">
+                                    <div class="card-body py-2">
+                                        <h6 class="text-danger mb-1">ABNORMAL</h6>
+                                        <h5 class="mb-0">{{ "%.1f"|format(result.abnormal_percent) }}%</h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h5>Details</h5>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span>File:</span>
+                                <span>{{ result.filename }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span>Prediction:</span>
+                                <span class="badge bg-{{ 'success' if result.predicted_class == 'Normal' else 'warning' }}">
+                                    {{ result.predicted_class }}
+                                </span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span>Confidence:</span>
+                                <span>{{ "%.4f"|format(result.confidence) }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span>Timestamp:</span>
+                                <span>{{ result.timestamp }}</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="mt-4">
+                    <a href="{{ url_for('index') }}" class="btn btn-primary">
+                        <i class="fas fa-arrow-left"></i> Upload Another Image
+                    </a>
+                    {% if result.report_file %}
+                    <a href="/reports/{{ result.report_file }}" class="btn btn-outline-secondary ms-2">
+                        <i class="fas fa-file-pdf"></i> Download PDF Report
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+                    <div class="mt-4">
+                        {% if result.gradcam_overlay %}
+                        <h5>Grad-CAM Explanation</h5>
+                        <img src="/explanations/{{ result.gradcam_overlay }}" class="img-fluid rounded border" alt="Grad-CAM"/>
+                        {% else %}
+                        <p class="text-muted">Grad-CAM overlay not available for this image.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

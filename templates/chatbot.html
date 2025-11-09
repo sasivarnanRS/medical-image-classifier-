@@ -1,0 +1,538 @@
+{% extends "base.html" %}
+
+{% block title %}AI Assistant - Medical Image Classifier{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-lg">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-robot"></i> AI Medical Assistant
+                    <span class="badge bg-success ms-2" id="status-indicator">Online</span>
+                </h4>
+                <small>Ask me anything about medical image classification!</small>
+            </div>
+            
+            <div class="card-body p-0">
+                <!-- Chat Messages Container -->
+                <div id="chat-container" class="chat-container">
+                    <div id="chat-messages" class="chat-messages">
+                        <!-- Welcome Message -->
+                        <div class="message bot-message">
+                            <div class="message-avatar">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                            <div class="message-content">
+                                <div class="message-bubble">
+                                    <p>👋 Hello! I'm your AI Medical Assistant. I can help you understand:</p>
+                                    <ul class="mb-2">
+                                        <li>Medical image classification results</li>
+                                        <li>Normal vs Abnormal classifications</li>
+                                        <li>Confidence scores and their meanings</li>
+                                        <li>How the AI classifier works</li>
+                                        <li>Medical imaging concepts</li>
+                                    </ul>
+                                    <p class="mb-0">What would you like to know?</p>
+                                </div>
+                                <div class="message-time">Just now</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Quick Action Buttons -->
+                <div class="quick-actions p-3 border-top">
+                    <small class="text-muted d-block mb-2">Quick Questions:</small>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button class="btn btn-outline-primary btn-sm quick-btn" data-message="What does Normal mean?">
+                            <i class="fas fa-check-circle"></i> Normal Results
+                        </button>
+                        <button class="btn btn-outline-warning btn-sm quick-btn" data-message="What does Abnormal mean?">
+                            <i class="fas fa-exclamation-triangle"></i> Abnormal Results
+                        </button>
+                        <button class="btn btn-outline-info btn-sm quick-btn" data-message="How do confidence scores work?">
+                            <i class="fas fa-percentage"></i> Confidence Scores
+                        </button>
+                        <button class="btn btn-outline-success btn-sm quick-btn" data-message="How does the classifier work?">
+                            <i class="fas fa-brain"></i> How It Works
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Chat Input -->
+                <div class="chat-input-container p-3 border-top">
+                    <div class="input-group">
+                        <input type="text" id="chat-input" class="form-control" 
+                               placeholder="Type your question here..." 
+                               maxlength="500">
+                        <button class="btn btn-primary" type="button" id="send-btn">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                    <div class="d-flex justify-content-between mt-2">
+                        <small class="text-muted">
+                            <span id="char-count">0</span>/500 characters
+                        </small>
+                        <button class="btn btn-link btn-sm p-0" id="clear-chat">
+                            <i class="fas fa-trash"></i> Clear Chat
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Help Panel -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-question-circle"></i> How to Use the AI Assistant
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Sample Questions:</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-chevron-right text-primary"></i> "What does a 95% confidence score mean?"</li>
+                            <li><i class="fas fa-chevron-right text-primary"></i> "Should I be worried about an abnormal result?"</li>
+                            <li><i class="fas fa-chevron-right text-primary"></i> "How accurate is the classifier?"</li>
+                            <li><i class="fas fa-chevron-right text-primary"></i> "What image formats are supported?"</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Features:</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success"></i> Real-time responses</li>
+                            <li><i class="fas fa-check text-success"></i> Medical terminology explanations</li>
+                            <li><i class="fas fa-check text-success"></i> Quick action buttons</li>
+                            <li><i class="fas fa-check text-success"></i> Chat history during session</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.chat-container {
+    height: 500px;
+    display: flex;
+    flex-direction: column;
+}
+
+.chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+}
+
+.message {
+    display: flex;
+    margin-bottom: 20px;
+    animation: fadeInUp 0.3s ease;
+}
+
+.message.user-message {
+    justify-content: flex-end;
+}
+
+.message-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    margin-right: 12px;
+    flex-shrink: 0;
+}
+
+.bot-message .message-avatar {
+    background: linear-gradient(135deg, #007bff, #0056b3);
+    color: white;
+}
+
+.user-message .message-avatar {
+    background: linear-gradient(135deg, #28a745, #1e7e34);
+    color: white;
+    margin-right: 0;
+    margin-left: 12px;
+    order: 2;
+}
+
+.message-content {
+    max-width: 70%;
+    display: flex;
+    flex-direction: column;
+}
+
+.user-message .message-content {
+    align-items: flex-end;
+}
+
+.message-bubble {
+    background: white;
+    padding: 12px 16px;
+    border-radius: 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    position: relative;
+}
+
+.user-message .message-bubble {
+    background: linear-gradient(135deg, #007bff, #0056b3);
+    color: white;
+}
+
+.bot-message .message-bubble::before {
+    content: '';
+    position: absolute;
+    left: -8px;
+    top: 12px;
+    width: 0;
+    height: 0;
+    border-top: 8px solid transparent;
+    border-bottom: 8px solid transparent;
+    border-right: 8px solid white;
+}
+
+.user-message .message-bubble::before {
+    content: '';
+    position: absolute;
+    right: -8px;
+    top: 12px;
+    width: 0;
+    height: 0;
+    border-top: 8px solid transparent;
+    border-bottom: 8px solid transparent;
+    border-left: 8px solid #007bff;
+}
+
+.message-time {
+    font-size: 11px;
+    color: #6c757d;
+    margin-top: 4px;
+    padding: 0 4px;
+}
+
+.user-message .message-time {
+    text-align: right;
+}
+
+.quick-actions {
+    background-color: #f8f9fa;
+}
+
+.quick-btn {
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 12px;
+}
+
+.chat-input-container {
+    background-color: white;
+}
+
+.typing-indicator {
+    display: flex;
+    align-items: center;
+    padding: 8px 16px;
+    background: #e9ecef;
+    border-radius: 18px;
+    margin-bottom: 10px;
+}
+
+.typing-dots {
+    display: flex;
+    gap: 4px;
+}
+
+.typing-dots span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #6c757d;
+    animation: typing 1.4s infinite ease-in-out;
+}
+
+.typing-dots span:nth-child(1) { animation-delay: -0.32s; }
+.typing-dots span:nth-child(2) { animation-delay: -0.16s; }
+
+@keyframes typing {
+    0%, 80%, 100% { transform: scale(0); opacity: 0.5; }
+    40% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.chat-messages::-webkit-scrollbar {
+    width: 6px;
+}
+
+.chat-messages::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 3px;
+}
+
+.chat-messages::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 3px;
+}
+
+.chat-messages::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
+
+#status-indicator {
+    font-size: 10px;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.5; }
+    100% { opacity: 1; }
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+class MedicalChatbot {
+    constructor() {
+        this.chatMessages = document.getElementById('chat-messages');
+        this.chatInput = document.getElementById('chat-input');
+        this.sendBtn = document.getElementById('send-btn');
+        this.clearBtn = document.getElementById('clear-chat');
+        this.charCount = document.getElementById('char-count');
+        this.statusIndicator = document.getElementById('status-indicator');
+        
+        this.initializeEventListeners();
+        this.updateCharCount();
+    }
+    
+    initializeEventListeners() {
+        // Send button click
+        this.sendBtn.addEventListener('click', () => this.sendMessage());
+        
+        // Enter key press
+        this.chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                this.sendMessage();
+            }
+        });
+        
+        // Character count
+        this.chatInput.addEventListener('input', () => this.updateCharCount());
+        
+        // Clear chat
+        this.clearBtn.addEventListener('click', () => this.clearChat());
+        
+        // Quick action buttons
+        document.querySelectorAll('.quick-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const message = e.currentTarget.getAttribute('data-message');
+                this.chatInput.value = message;
+                this.updateCharCount();
+                this.sendMessage();
+            });
+        });
+    }
+    
+    updateCharCount() {
+        const count = this.chatInput.value.length;
+        this.charCount.textContent = count;
+        
+        if (count > 450) {
+            this.charCount.style.color = '#dc3545';
+        } else if (count > 400) {
+            this.charCount.style.color = '#ffc107';
+        } else {
+            this.charCount.style.color = '#6c757d';
+        }
+    }
+    
+    async sendMessage() {
+        const message = this.chatInput.value.trim();
+        if (!message) return;
+        
+        // Disable input
+        this.setInputState(false);
+        
+        // Add user message
+        this.addMessage(message, 'user');
+        
+        // Clear input
+        this.chatInput.value = '';
+        this.updateCharCount();
+        
+        // Show typing indicator
+        this.showTypingIndicator();
+        
+        try {
+            // Send to backend
+            const response = await fetch('/chat', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ message: message })
+            });
+            
+            const data = await response.json();
+            
+            // Remove typing indicator
+            this.hideTypingIndicator();
+            
+            if (response.ok) {
+                // Add bot response
+                this.addMessage(data.reply, 'bot');
+                this.setStatus('online');
+            } else {
+                this.addMessage('Sorry, I encountered an error. Please try again.', 'bot');
+                this.setStatus('error');
+            }
+            
+        } catch (error) {
+            console.error('Chat error:', error);
+            this.hideTypingIndicator();
+            this.addMessage('Connection error. Please check your internet connection and try again.', 'bot');
+            this.setStatus('offline');
+        }
+        
+        // Re-enable input
+        this.setInputState(true);
+    }
+    
+    addMessage(content, sender) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message ${sender}-message`;
+        
+        const now = new Date();
+        const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        
+        messageDiv.innerHTML = `
+            <div class="message-avatar">
+                <i class="fas fa-${sender === 'user' ? 'user' : 'robot'}"></i>
+            </div>
+            <div class="message-content">
+                <div class="message-bubble">
+                    ${this.formatMessage(content)}
+                </div>
+                <div class="message-time">${timeString}</div>
+            </div>
+        `;
+        
+        this.chatMessages.appendChild(messageDiv);
+        this.scrollToBottom();
+    }
+    
+    formatMessage(content) {
+        // Convert line breaks to <br> tags
+        content = content.replace(/\n/g, '<br>');
+        
+        // Convert markdown-style lists to HTML
+        content = content.replace(/^- (.+)$/gm, '<li>$1</li>');
+        content = content.replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>');
+        
+        // Convert **bold** to <strong>
+        content = content.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+        
+        // Convert *italic* to <em>
+        content = content.replace(/\*(.*?)\*/g, '<em>$1</em>');
+        
+        return content;
+    }
+    
+    showTypingIndicator() {
+        const typingDiv = document.createElement('div');
+        typingDiv.className = 'message bot-message';
+        typingDiv.id = 'typing-indicator';
+        
+        typingDiv.innerHTML = `
+            <div class="message-avatar">
+                <i class="fas fa-robot"></i>
+            </div>
+            <div class="message-content">
+                <div class="typing-indicator">
+                    <span>AI is typing</span>
+                    <div class="typing-dots ms-2">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        this.chatMessages.appendChild(typingDiv);
+        this.scrollToBottom();
+    }
+    
+    hideTypingIndicator() {
+        const typingIndicator = document.getElementById('typing-indicator');
+        if (typingIndicator) {
+            typingIndicator.remove();
+        }
+    }
+    
+    setInputState(enabled) {
+        this.chatInput.disabled = !enabled;
+        this.sendBtn.disabled = !enabled;
+        
+        if (enabled) {
+            this.sendBtn.innerHTML = '<i class="fas fa-paper-plane"></i>';
+            this.chatInput.focus();
+        } else {
+            this.sendBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+        }
+    }
+    
+    setStatus(status) {
+        const statusMap = {
+            'online': { text: 'Online', class: 'bg-success' },
+            'offline': { text: 'Offline', class: 'bg-danger' },
+            'error': { text: 'Error', class: 'bg-warning' }
+        };
+        
+        const statusInfo = statusMap[status] || statusMap['online'];
+        this.statusIndicator.textContent = statusInfo.text;
+        this.statusIndicator.className = `badge ${statusInfo.class} ms-2`;
+    }
+    
+    clearChat() {
+        if (confirm('Are you sure you want to clear the chat history?')) {
+            // Keep only the welcome message
+            const messages = this.chatMessages.querySelectorAll('.message');
+            for (let i = 1; i < messages.length; i++) {
+                messages[i].remove();
+            }
+        }
+    }
+    
+    scrollToBottom() {
+        setTimeout(() => {
+            this.chatMessages.scrollTop = this.chatMessages.scrollHeight;
+        }, 100);
+    }
+}
+
+// Initialize chatbot when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    new MedicalChatbot();
+});
+</script>
+{% endblock %}

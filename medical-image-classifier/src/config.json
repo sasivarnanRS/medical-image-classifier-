@@ -1,0 +1,8 @@
+{
+  "model_version": "1.0",
+  "api_key": "change-me",
+  "input_shape": [128, 128, 3]
+}
+
+
+

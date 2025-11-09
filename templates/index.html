@@ -1,0 +1,374 @@
+{% extends "base.html" %}
+
+{% block title %}MedAI Classifier - Advanced Medical Image Analysis{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="row mb-5">
+    <div class="col-12 text-center">
+        <div class="hero-section py-5">
+            <div class="particles">
+                <div class="particle" style="left: 10%; animation-delay: 0s;"></div>
+                <div class="particle" style="left: 20%; animation-delay: 1s;"></div>
+                <div class="particle" style="left: 30%; animation-delay: 2s;"></div>
+                <div class="particle" style="left: 40%; animation-delay: 3s;"></div>
+                <div class="particle" style="left: 50%; animation-delay: 4s;"></div>
+                <div class="particle" style="left: 60%; animation-delay: 5s;"></div>
+                <div class="particle" style="left: 70%; animation-delay: 2.5s;"></div>
+                <div class="particle" style="left: 80%; animation-delay: 1.5s;"></div>
+                <div class="particle" style="left: 90%; animation-delay: 3.5s;"></div>
+            </div>
+            <h1 class="display-3 fw-bold mb-3 animated-title" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%); background-size: 200% 200%; animation: titleGradient 3s ease infinite; -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; position: relative; z-index: 2;">
+                🚀 AI-POWERED MEDICAL ANALYSIS
+            </h1>
+            <style>
+            @keyframes titleGradient {
+                0% { background-position: 0% 50%; }
+                50% { background-position: 100% 50%; }
+                100% { background-position: 0% 50%; }
+            }
+            .animated-title {
+                animation: titleGradient 3s ease infinite, bounce 2s ease-in-out infinite;
+            }
+            @keyframes bounce {
+                0%, 100% { transform: translateY(0); }
+                50% { transform: translateY(-10px); }
+            }
+            </style>
+            <p class="lead text-muted mb-4">
+                Harness the power of AI to analyze medical images with professional-grade accuracy and detailed insights
+            </p>
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <div class="d-flex justify-content-center gap-4 mb-4">
+                        <div class="text-center">
+                            <div class="feature-icon mb-2">
+                                <i class="fas fa-brain fa-2x text-primary"></i>
+                            </div>
+                            <small class="text-muted">AI-Powered</small>
+                        </div>
+                        <div class="text-center">
+                            <div class="feature-icon mb-2">
+                                <i class="fas fa-shield-alt fa-2x text-success"></i>
+                            </div>
+                            <small class="text-muted">HIPAA Compliant</small>
+                        </div>
+                        <div class="text-center">
+                            <div class="feature-icon mb-2">
+                                <i class="fas fa-clock fa-2x text-info"></i>
+                            </div>
+                            <small class="text-muted">Real-time Results</small>
+                        </div>
+                        <div class="text-center">
+                            <div class="feature-icon mb-2">
+                                <i class="fas fa-chart-line fa-2x text-warning"></i>
+                            </div>
+                            <small class="text-muted">Detailed Analytics</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Upload Section -->
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-lg border-0">
+            <div class="card-header bg-gradient text-white text-center py-4" style="background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));">
+                <h3 class="mb-0 fw-bold">
+                    <i class="fas fa-upload me-2"></i>Upload Medical Image
+                </h3>
+                <p class="mb-0 mt-2 opacity-75">Get instant AI-powered analysis with detailed confidence metrics</p>
+            </div>
+            <div class="card-body p-4">
+                <form action="{{ url_for('upload_file') }}" method="post" enctype="multipart/form-data" id="uploadForm">
+                    <div class="upload-area mb-4" id="uploadArea">
+                        <div class="upload-icon mb-3">
+                            <i class="fas fa-cloud-upload-alt fa-4x"></i>
+                        </div>
+                        <h2 class="mb-3 text-primary fw-bold">🎯 DROP YOUR MEDICAL IMAGE HERE!</h2>
+                        <p class="text-muted mb-4 fs-5">✨ Experience lightning-fast AI analysis in seconds! ✨</p>
+                        
+                        <input type="file" name="file" id="fileInput" accept="image/*" required style="display: none;">
+                        
+                        <button type="button" class="btn btn-outline-primary btn-lg mb-3" onclick="document.getElementById('fileInput').click()">
+                            <i class="fas fa-folder-open me-2"></i>Choose Medical Image
+                        </button>
+                        
+                        <div id="fileInfo" class="mt-3"></div>
+                    </div>
+                    
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-primary btn-lg px-5 py-3" id="submitBtn" disabled>
+                            <i class="fas fa-brain me-2"></i>Analyze Image
+                        </button>
+                    </div>
+                </form>
+                
+                <!-- Technical Specifications -->
+                <div class="row mt-5">
+                    <div class="col-md-6">
+                        <div class="spec-card p-3 rounded">
+                            <h6 class="fw-bold mb-3">
+                                <i class="fas fa-file-image text-primary me-2"></i>Supported Formats
+                            </h6>
+                            <div class="d-flex flex-wrap gap-2">
+                                <span class="badge bg-light text-dark border">JPEG</span>
+                                <span class="badge bg-light text-dark border">PNG</span>
+                                <span class="badge bg-light text-dark border">BMP</span>
+                                <span class="badge bg-light text-dark border">TIFF</span>
+                                <span class="badge bg-light text-dark border">DICOM</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="spec-card p-3 rounded">
+                            <h6 class="fw-bold mb-3">
+                                <i class="fas fa-cogs text-success me-2"></i>Technical Specs
+                            </h6>
+                            <ul class="list-unstyled mb-0 small">
+                                <li><i class="fas fa-check text-success me-2"></i>Max file size: 16MB</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Processing time: &lt;5 seconds</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Ensemble AI model</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Grad-CAM visualization</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mt-5">
+    <div class="col-12">
+        <div class="text-center mb-4">
+            <h4 class="fw-bold">Quick Actions</h4>
+            <p class="text-muted">Choose the best workflow for your needs</p>
+        </div>
+        <div class="row justify-content-center">
+            <div class="col-md-4 mb-3">
+                <div class="card h-100 border-0 shadow-sm hover-card">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="fas fa-layer-group fa-3x text-primary"></i>
+                        </div>
+                        <h5 class="fw-bold mb-3">Batch Processing</h5>
+                        <p class="text-muted mb-4">Upload and analyze multiple medical images simultaneously</p>
+                        <a href="{{ url_for('batch_upload') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-arrow-right me-2"></i>Start Batch
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card h-100 border-0 shadow-sm hover-card">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="fas fa-robot fa-3x text-success"></i>
+                        </div>
+                        <h5 class="fw-bold mb-3">AI Assistant</h5>
+                        <p class="text-muted mb-4">Get instant answers about medical imaging and results</p>
+                        <a href="{{ url_for('chatbot') }}" class="btn btn-outline-success">
+                            <i class="fas fa-comments me-2"></i>Chat Now
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card h-100 border-0 shadow-sm hover-card">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="fas fa-chart-line fa-3x text-info"></i>
+                        </div>
+                        <h5 class="fw-bold mb-3">Analytics Dashboard</h5>
+                        <p class="text-muted mb-4">View comprehensive analytics and processing history</p>
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-info">
+                            <i class="fas fa-chart-pie me-2"></i>View Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.hero-section {
+    background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.1) 100%);
+    border-radius: 25px;
+    backdrop-filter: blur(15px);
+    position: relative;
+    overflow: hidden;
+    border: 2px solid rgba(255,255,255,0.3);
+    box-shadow: 0 25px 50px rgba(0,0,0,0.1);
+}
+
+.hero-section::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: conic-gradient(from 0deg, transparent, rgba(102, 126, 234, 0.1), transparent, rgba(240, 147, 251, 0.1), transparent);
+    animation: heroRotate 20s linear infinite;
+}
+
+@keyframes heroRotate {
+    100% { transform: rotate(360deg); }
+}
+
+.particles {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.particle {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: linear-gradient(45deg, #667eea, #f093fb);
+    border-radius: 50%;
+    animation: float 6s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+}
+
+.feature-icon {
+    transition: transform 0.3s ease;
+}
+
+.feature-icon:hover {
+    transform: scale(1.1);
+}
+
+.spec-card {
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    border: 1px solid #e2e8f0;
+    transition: all 0.3s ease;
+}
+
+.spec-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+}
+
+.hover-card {
+    transition: all 0.3s ease;
+}
+
+.hover-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.1) !important;
+}
+
+.upload-icon {
+    color: var(--primary-color);
+    opacity: 0.7;
+    transition: all 0.3s ease;
+}
+
+.upload-area:hover .upload-icon {
+    opacity: 1;
+    transform: scale(1.05);
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('fileInput');
+    const submitBtn = document.getElementById('submitBtn');
+    const form = document.getElementById('uploadForm');
+    const fileInfo = document.getElementById('fileInfo');
+
+    function onFileSelected() {
+        if (fileInput.files && fileInput.files.length > 0) {
+            submitBtn.disabled = false;
+            const name = fileInput.files[0].name;
+            fileInfo.innerHTML = `<i class="fas fa-check-circle text-success"></i> File selected: <strong>${name}</strong>`;
+        }
+    }
+
+    // File input change
+    fileInput.addEventListener('change', onFileSelected);
+
+    // Drag and drop
+    uploadArea.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        this.classList.add('dragover');
+    });
+
+    uploadArea.addEventListener('dragleave', function(e) {
+        e.preventDefault();
+        this.classList.remove('dragover');
+    });
+
+    uploadArea.addEventListener('drop', function(e) {
+        e.preventDefault();
+        this.classList.remove('dragover');
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            fileInput.files = files;
+            onFileSelected();
+        }
+    });
+
+    // Form submission with enthusiastic feedback
+    form.addEventListener('submit', function() {
+        submitBtn.innerHTML = '<i class="fas fa-rocket fa-spin"></i> 🚀 ANALYZING WITH AI POWER!';
+        submitBtn.disabled = true;
+        
+        // Add celebration effect
+        createCelebration();
+    });
+    
+    // Create celebration particles
+    function createCelebration() {
+        for (let i = 0; i < 20; i++) {
+            setTimeout(() => {
+                const particle = document.createElement('div');
+                particle.style.cssText = `
+                    position: fixed;
+                    width: 8px;
+                    height: 8px;
+                    background: linear-gradient(45deg, #667eea, #f093fb);
+                    border-radius: 50%;
+                    pointer-events: none;
+                    z-index: 10000;
+                    left: ${Math.random() * window.innerWidth}px;
+                    top: ${window.innerHeight}px;
+                    animation: celebrationFloat 3s ease-out forwards;
+                `;
+                document.body.appendChild(particle);
+                
+                setTimeout(() => particle.remove(), 3000);
+            }, i * 100);
+        }
+    }
+    
+    // Add celebration animation
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes celebrationFloat {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+        }
+    `;
+    document.head.appendChild(style);
+});
+</script>
+{% endblock %}

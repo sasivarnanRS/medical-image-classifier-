@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}Batch Processing Results - Medical Image Classifier{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <!-- Summary Card -->
+        <div class="card mb-4 shadow-lg">
+            <div class="card-header bg-success text-white">
+                <h3 class="mb-0"><i class="fas fa-check-circle"></i> Batch Processing Complete</h3>
+                <small>{{ results|length }} images processed successfully</small>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-3">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h4 class="text-primary">{{ results|length }}</h4>
+                                <small class="text-muted">Total Images</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h4 class="text-success">{{ results|selectattr('predicted_class', 'equalto', 'NORMAL')|list|length }}</h4>
+                                <small class="text-muted">Normal Results</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h4 class="text-danger">{{ results|selectattr('predicted_class', 'equalto', 'ABNORMAL')|list|length }}</h4>
+                                <small class="text-muted">Abnormal Results</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h4 class="text-info">{{ results|selectattr('error')|list|length }}</h4>
+                                <small class="text-muted">Processing Errors</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Cards -->
+        <div class="row">
+            {% for result in results %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100 shadow">
+                    {% if result.error %}
+                    <!-- Error Card -->
+                    <div class="card-header bg-danger text-white">
+                        <h6 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Processing Error</h6>
+                    </div>
+                    <div class="card-body">
+                        <h6>{{ result.filename }}</h6>
+                        <div class="alert alert-danger">
+                            <small>{{ result.error }}</small>
+                        </div>
+                    </div>
+                    {% else %}
+                    <!-- Success Card -->
+                    <div class="card-header {{ 'bg-success' if result.predicted_class == 'NORMAL' else 'bg-danger' }} text-white">
+                        <h6 class="mb-0">
+                            <i class="fas fa-{{ 'check-circle' if result.predicted_class == 'NORMAL' else 'exclamation-triangle' }}"></i>
+                            {{ result.predicted_class }}
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <h6 class="card-title">{{ result.original_filename or result.filename }}</h6>
+                        
+                        <!-- Interpretation -->
+                        <p class="text-muted small mb-2">{{ result.interpretation }}</p>
+                        
+                        <!-- Confidence -->
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="small">Confidence:</span>
+                                <span class="small"><strong>{{ "%.1f"|format(result.confidence_percent) }}%</strong></span>
+                            </div>
+                            <div class="progress" style="height: 8px;">
+                                <div class="progress-bar {{ 'bg-success' if result.confidence_percent >= 85 else 'bg-warning' if result.confidence_percent >= 70 else 'bg-danger' }}" 
+                                     style="width: {{ result.confidence_percent }}%"></div>
+                            </div>
+                            <small class="text-muted">{{ result.certainty_level }}</small>
+                        </div>
+
+                        <!-- Probability Breakdown -->
+                        <div class="row text-center mb-3">
+                            <div class="col-6">
+                                <div class="border rounded p-2">
+                                    <small class="text-success d-block">NORMAL</small>
+                                    <strong class="small">{{ "%.1f"|format(result.normal_percent) }}%</strong>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="border rounded p-2">
+                                    <small class="text-danger d-block">ABNORMAL</small>
+                                    <strong class="small">{{ "%.1f"|format(result.abnormal_percent) }}%</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="d-flex justify-content-between align-items-center">
+                            {% if result.gradcam_overlay %}
+                            <a href="/explanations/{{ result.gradcam_overlay }}" target="_blank" class="btn btn-sm btn-outline-info">
+                                <i class="fas fa-eye"></i> Grad-CAM
+                            </a>
+                            {% else %}
+                            <span class="text-muted small">No Grad-CAM</span>
+                            {% endif %}
+                            
+                            <small class="text-muted">{{ result.timestamp }}</small>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="card mt-4">
+            <div class="card-body text-center">
+                <a href="{{ url_for('batch_upload') }}" class="btn btn-primary btn-lg me-3">
+                    <i class="fas fa-layer-group"></i> Process Another Batch
+                </a>
+                <a href="{{ url_for('index') }}" class="btn btn-outline-secondary btn-lg me-3">
+                    <i class="fas fa-upload"></i> Single Image Upload
+                </a>
+                <a href="{{ url_for('history') }}" class="btn btn-outline-info btn-lg">
+                    <i class="fas fa-history"></i> View History
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add some interactive features
+    const cards = document.querySelectorAll('.card');
+    cards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-2px)';
+            this.style.transition = 'transform 0.2s ease';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+        });
+    });
+});
+</script>
+{% endblock %}

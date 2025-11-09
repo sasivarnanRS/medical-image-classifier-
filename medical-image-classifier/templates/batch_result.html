@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Batch Results - Medical Image Classifier{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-md-12">
+    <div class="card">
+      <div class="card-header">
+        <h3 class="mb-0"><i class="fas fa-list-check"></i> Batch Results</h3>
+      </div>
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-striped">
+            <thead>
+              <tr>
+                <th>File</th>
+                <th>Prediction</th>
+                <th>Confidence</th>
+                <th>Grad-CAM</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in results %}
+              <tr>
+                <td>{{ r.filename }}</td>
+                <td>
+                  {% if r.predicted_class %}
+                  <span class="badge bg-{{ 'success' if r.predicted_class=='Normal' else 'warning' }}">{{ r.predicted_class }}</span>
+                  {% else %} - {% endif %}
+                </td>
+                <td>{% if r.confidence %}{{ '%.3f'|format(r.confidence) }}{% else %}-{% endif %}</td>
+                <td>
+                  {% if r.gradcam_overlay %}
+                    <a href="/explanations/{{ r.gradcam_overlay }}" target="_blank">View</a>
+                  {% else %}-{% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <a href="{{ url_for('batch_upload') }}" class="btn btn-outline-primary"><i class="fas fa-rotate-left"></i> New Batch</a>
+      </div>
+    </div>
+  </div>
+{% endblock %}
